@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090414" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Guitar Romance: Ritmo y Seducción — 3D Tour Edition</title>
+  <meta property="og:title" content="Guitar Romance: Ritmo y Seducción — 3D Tour Edition" />
+  <meta property="og:description" content="Conquista escenarios 3D, clava riffs al ritmo de la música, derrota a los jefes rivales y mejora tu guitarra." />
+  <meta property="og:image" content="./portada.jpg" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="viewport"></div>
+  <div id="damageVignette" class="damage-vignette"></div>
+  <div id="stageBanner" class="stage-banner"></div>
+
+  <!-- FLOATING HUD LAYER -->
+  <div class="hud-layer">
+    <div class="hud-top-stack">
+      <header class="hud-bar">
+        <div class="hud-group">
+          <div class="hud-stat">
+            <span class="hud-label">Puntos</span>
+            <span id="hudScore" class="hud-value pink">0</span>
+          </div>
+          <div id="hudCombo" class="combo-pill">x1</div>
+          <div class="hud-stat">
+            <span class="hud-label">Fama</span>
+            <span id="hudFama" class="hud-value gold">★ 0</span>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <div class="hearts-bar" id="hudHearts" aria-label="Carisma"></div>
+          <div class="hud-stat" style="align-items:center;">
+            <span class="hud-label">Tiempo</span>
+            <span id="hudTime" class="hud-value">60</span>
+          </div>
+          <div id="hudObjective" class="objective-badge">0 / 10 Fans</div>
+        </div>
+
+        <div class="hud-group">
+          <div class="hype-box" id="hypeBox">
+            <div class="hype-header">
+              <span id="hypeTitle">SOLO</span>
+              <span id="hypePct">0%</span>
+            </div>
+            <div class="hype-track">
+              <div id="hypeFill" class="hype-fill"></div>
+            </div>
+          </div>
+          <div class="hud-actions">
+            <button id="btnCamera" class="icon-btn" title="Cámara (C)" aria-label="Cambiar cámara">🎥</button>
+            <button id="btnQuality" class="icon-btn" title="Calidad gráfica" aria-label="Cambiar calidad gráfica">⚙️</button>
+            <button id="btnMute" class="icon-btn" title="Sonido (M)" aria-label="Silenciar sonido">🔊</button>
+            <button id="btnPause" class="icon-btn" title="Pausa (P)" aria-label="Pausar">⏸</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- RHYTHM BEAT BAR + BOSS HP BAR -->
+      <div class="sub-hud-row">
+        <div class="beat-bar-wrap" id="beatBarWrap">
+          <span class="beat-label">RITMO</span>
+          <div class="beat-track">
+            <div class="beat-sweetspot"></div>
+            <div id="beatCursor" class="beat-cursor"></div>
+          </div>
+          <span id="beatFeedback" class="beat-feedback">AL COMPÁS</span>
+        </div>
+
+        <div id="bossHud" class="boss-hud hidden">
+          <div class="boss-header">
+            <span id="bossName">⚡ DJ EGO</span>
+            <span id="bossHpText">100%</span>
+          </div>
+          <div class="boss-track">
+            <div id="bossHpFill" class="boss-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer-hint">
+      <strong>PC:</strong> WASD / Flechas = Mover · ESPACIO / Clic = Riff al ritmo · SHIFT = Slide · E = Solo (100%) · C = Cámara · P = Pausa
+    </footer>
+  </div>
+
+  <!-- MOBILE MULTI-TOUCH CONTROLS -->
+  <div id="touchLayer" class="touch-layer hidden">
+    <div id="joystickZone" class="joystick-zone">
+      <div id="joystickBase" class="joystick-base">
+        <div id="joystickKnob" class="joystick-knob"></div>
+      </div>
+      <div class="touch-hint-left">DESLIZA</div>
+    </div>
+
+    <div class="touch-actions-cluster">
+      <button id="touchSolo" class="touch-action solo locked" title="Activar Modo Solo">
+        <span class="t-icon">🔥</span>
+        <span class="t-label">SOLO</span>
+      </button>
+      <button id="touchDash" class="touch-action dash" title="Slide Rockero">
+        <span class="t-icon">⚡</span>
+        <span class="t-label">SLIDE</span>
+      </button>
+      <button id="touchRiff" class="touch-action riff" title="Lanzar Riff">
+        <span class="t-icon">🎸</span>
+        <span class="t-label">RIFF</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- START / TOUR MENU OVERLAY -->
+  <section id="startOverlay" class="overlay">
+    <div class="card start-card">
+      <div class="cover-showcase">
+        <div class="cover-frame" id="coverFrame">
+          <img id="coverArt" src="./portada.jpg" alt="Guitar Romance: Ritmo y Seducción - Portada" />
+        </div>
+        <div class="cover-caption">Toca la portada para saltar al escenario</div>
+      </div>
+
+      <div class="start-info">
+        <div class="top-meta-row">
+          <span class="badge-3d">3D TOUR EDITION · MÓVIL &amp; PC</span>
+          <span class="fama-pill" id="menuFamaPill">★ 0 Fama</span>
+        </div>
+
+        <h1 class="game-title">GUITAR ROMANCE</h1>
+        <div class="game-subtitle-hero">RITMO Y SEDUCCIÓN</div>
+        <p class="subtitle">
+          Clava tus riffs al ritmo del compás, enamora a todas las fans de cada ciudad y derrota a los jefes rivales en conciertos 3D.
+        </p>
+
+        <!-- MODE & VENUE SELECTOR -->
+        <div class="selector-label">ELIGE GIRA O MODO</div>
+        <div id="venueSelector" class="venue-grid"></div>
+
+        <div class="mode-toggle-row">
+          <button id="btnModeTour" class="mode-pill active">🏆 Modo Gira</button>
+          <button id="btnModeEndless" class="mode-pill">♾️ Modo Infinito</button>
+          <button id="btnOpenShop" class="mode-pill shop">🛍️ El Camerino</button>
+        </div>
+
+        <div class="cta-row">
+          <button id="btnStart" class="primary-btn">🎸 ¡JUEGA AHORA!</button>
+          <div class="record-tag">Récord: <strong id="startBest">0</strong></div>
+        </div>
+
+        <div id="webglError" class="error-msg hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EL CAMERINO (SHOP & UPGRADES) OVERLAY -->
+  <section id="shopOverlay" class="overlay hidden">
+    <div class="card shop-card">
+      <div class="shop-header">
+        <div>
+          <h2 class="game-title" style="font-size:26px;">EL CAMERINO</h2>
+          <p class="subtitle" style="margin:2px 0 0;">Desbloquea guitarras 3D y mejora tu equipo con Fama.</p>
+        </div>
+        <div class="fama-pill" id="shopFamaPill">★ 0 Fama</div>
+      </div>
+
+      <div class="shop-section-title">🎸 Guitarras 3D</div>
+      <div id="shopGuitars" class="shop-grid"></div>
+
+      <div class="shop-section-title">⚡ Mejoras Permanentes</div>
+      <div id="shopUpgrades" class="shop-grid"></div>
+
+      <div class="btn-row">
+        <button id="btnCloseShop" class="primary-btn">← Volver al Menú</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAUSE OVERLAY -->
+  <section id="pauseOverlay" class="overlay hidden">
+    <div class="card" style="max-width:420px;">
+      <h2 class="game-title" style="font-size:30px;">PAUSA</h2>
+      <p class="subtitle">Afina las cuerdas y revisa la calidad gráfica si estás en móvil.</p>
+      <div class="quality-row">
+        <span>Gráficos 3D:</span>
+        <button id="btnPauseQuality" class="secondary-btn" style="padding:7px 14px;font-size:13px;">Calidad: Alta</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnResume" class="primary-btn">▶ Reanudar</button>
+        <button id="btnRestartPause" class="secondary-btn">↻ Reiniciar</button>
+        <button id="btnMenuPause" class="secondary-btn">🏠 Menú</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE CLEAR (TOUR VICTORY) OVERLAY -->
+  <section id="stageClearOverlay" class="overlay hidden">
+    <div class="card" style="max-width:490px;">
+      <span class="badge-3d" style="border-color:#2ee59d;color:#2ee59d;">¡CONCIERTO CONQUISTADO!</span>
+      <h2 id="scTitle" class="game-title" style="font-size:30px;">¡JEFE DERROTADO!</h2>
+      <p id="scSubtitle" class="subtitle">El público enloquece con tu solo final.</p>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="s-label">Puntuación</div>
+          <div id="scScore" class="s-val" style="color:var(--neon-pink);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-label">Fama Ganada</div>
+          <div id="scFama" class="s-val" style="color:var(--neon-gold);">+0 ★</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-label">Fans Conquistadas</div>
+          <div id="scCaught" class="s-val" style="color:var(--neon-cyan);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-label">Mejor Combo</div>
+          <div id="scCombo" class="s-val" style="color:#fff;">x1</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btnNextVenue" class="primary-btn">✈️ Siguiente Escenario</button>
+        <button id="btnClearShop" class="secondary-btn">🛍️ Camerino</button>
+        <button id="btnClearMenu" class="secondary-btn">🏠 Menú</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME OVER OVERLAY -->
+  <section id="gameOverOverlay" class="overlay hidden">
+    <div class="card" style="max-width:480px;">
+      <h2 class="game-title" style="font-size:30px;">¡FIN DEL CONCIERTO!</h2>
+      <div id="newRecordBanner" class="new-record-banner hidden">🏆 ¡NUEVO RÉCORD!</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="s-label">Puntuación</div>
+          <div id="goScore" class="s-val" style="color:var(--neon-pink);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-label">Fama Ganada</div>
+          <div id="goFama" class="s-val" style="color:var(--neon-gold);">+0 ★</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-label">Fans Conquistadas</div>
+          <div id="goCaught" class="s-val" style="color:var(--neon-cyan);">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="s-label">Mejor Combo · Récord</div>
+          <div id="goComboBest" class="s-val" style="color:#fff;">x1 · 0</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btnPlayAgain" class="primary-btn">🎸 ¡OTRA VEZ!</button>
+        <button id="btnGoShop" class="secondary-btn">🛍️ Camerino</button>
+        <button id="btnGoMenu" class="secondary-btn">🏠 Menú</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
